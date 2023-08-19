@@ -1,20 +1,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
-using NaughtyAttributes;
-using Unity.VisualScripting;
+
 using UnityEngine;
-using UnityEngine.Serialization;
-using UnityEngine.UI;
+
+using NaughtyAttributes;
 
 namespace AudioGrid
 {
-
     /// <summary>
     /// Class to describe a specific AudioGridModel instance.
     /// </summary>
-    
     public class AudioGridModel : MonoBehaviour
     {
         /// <summary>
@@ -22,101 +18,24 @@ namespace AudioGrid
         /// </summary>
         [SerializeField] private AudioGridModelData _audioGridModelData;
 
+        [SerializeField] private AudioSource _audioSource;
+        
         public SampleMode SampleMode => _audioGridModelData.SampleMode;
-
-        public void OnPlaybackPointValueChanged(bool value)
-        {
-            
-        }
-        
-        //[HorizontalLine]
-        //[Header("AudioGridModelData Preview")]
-        
-        /*
-        // TODO: Should this be for everything, or should it be per-channel?
-        [NaughtyAttributes.ReadOnly]
-        [AllowNesting]
-        public EmptyPlaybackPointPolicy _emptyPlaybackPointPolicy = EmptyPlaybackPointPolicy.KeepPlaying;
-
-        /// <summary>
-        /// The mode that this AudioGrid operates in - either we slice a sample and spread the slices across channels,
-        /// or we allow the user to provide samples for each channel individually.
-        /// </summary>
-        public SampleMode _sampleMode => _audioGridModelData.SampleMode;
-
-        [NaughtyAttributes.ReadOnly]
-        [AllowNesting]
-        //public SampleMode SampleMode = _audioGridModelData.SampleMode;
-        
-        [ShowIf(nameof(_sampleMode), SampleMode.IndividualSamples)]
-        [SerializeField] private int BPM = 100;
         
         /// <summary>
-        /// The playback volume of this AudioGrid in the range 0f..1f inclusive.
-        /// </summary>
-        [SerializeField, Range(0f, 1f)] private float _volume = 1f;
-
-        /// <summary>
-        /// How many bars of music should be displayed? This affects how many playback-points we have based on the time
-        /// signature (below). For example, 2 bars in a FourFour time signature would result in 8 playback points,
-        /// unless `_useHalfNotes` is true in which case it would be 16.
-        /// </summary>
-        // TODO: This is COLUMNS!
-        [SerializeField, Range(1, 4)] private int _barCount = 2;
-
-        /// <summary>
-        /// Whether we should include half-notes in our playback points. For example, a single bar in FourFour time
-        /// would have 4 playback points with half-notes off (1-2-3-4) and 8 playback points with half-notes on
-        /// (1-&-2-&-3-&-4-&).
-        /// </summary>
-        [SerializeField] private bool _useHalfNotes = false;
-        
-        /// <summary>
-        /// The time signature we should use. This affects how many playback-points we have in combination with the
-        /// number of bars (above) worth of playback points we should display. For example, 2 bars in a ThreeFour time
-        /// signature would result in 6 playback points.
-        /// </summary>
-        [SerializeField] private TimeSignature _timeSignature = TimeSignature.FourFour;
-
-
-
-        /// <summary>
-        /// How many channels are there? This equates to how many samples we have and is represented by rows in the grid.
-        /// This number does NOT include the "Control" channel which is used by the playhead to move left/right and
-        /// reverse direction when it hits any blockers.
-        /// </summary>
-        // TODO: This is ROWS!
-        //[ShowIf("_audioGridMode", AudioGridMode.SlicedSample)]
-        //[SerializeField] private int _numSamples;
-
-        /// <summary>
-        /// Property to allow the user to provide a sample for us to slice up - only visible if we are using the
-        /// `SlicedSample` AudioGridMode.
-        /// </summary>
-        [ShowIf(nameof(_sampleMode), SampleMode.SlicedSample)]
-        [SerializeField] private AudioClip _slicedSample;
-        
-        /// <summary>
-        /// Property to allow the user to provide a suite of custom samples, where each sample is assigned to its own
-        /// channel - onl visible if we are using the `IndividualSamples` AudioGridMode.
-        /// </summary>
-        [ShowIf(nameof(_sampleMode), SampleMode.IndividualSamples)]
-        [SerializeField] private List<AudioClip> _individualSamples = new List<AudioClip>();
-        */
-
-        /// <summary>
-        /// Synthesised list of slices samples used when the SampleMode is `SlicedSample`.
-        /// We synthesize this data by taking the AudioGridModelData's sliced sample and slicing it up into however many
-        /// sections we should.
+        /// Synthesised list of slices samples used when the SampleMode is `SlicedSample`. This is only used when the
+        /// sample mode is `SlicedSample` whereby we synthesize this data by taking the AudioGridModelData's sliced
+        /// sample and slicing it up into however many sections we should, where each section can be triggered by its
+        /// own channel.
         /// </summary>
         private List<AudioClip> _slicedSamples;
         
         /// <summary>
         /// How many individual samples are there? If the SampleMode is `IndividualSamples` we look at the count of
         /// individual samples stored in the AudioGridModelData, otherwise we look at the count of our synthesised
-        /// list of sliced sampels. 
+        /// list of sliced samples. 
         /// </summary>
-        public int NumIndividualSamples
+        public int SampleCount
         {
             get
             {
@@ -128,15 +47,13 @@ namespace AudioGrid
                 return _slicedSamples.Count;
             }
         }
-
+        
         /// <summary>
         /// How many points are there at which we can play a sample? This equates to the columns in the grid. When the
         /// playhead (moving horizontally) reaches a playback point it either plays a sample if there's something there,
         /// or it doesn't if there's not.
         /// </summary>
         public int NumPlaybackPoints => GetNumPlaybackPoints();
-        
-        
 
         /// <summary>
         /// The position of the playhead (i.e., which column it is in).
@@ -151,29 +68,106 @@ namespace AudioGrid
 
         private PlayheadDirection _playheadDirection = PlayheadDirection.Forwards;
 
+        /// <summary>
+        /// Flag to control whether we output verbose operational details or not at runtime.
+        /// </summary>
         private bool VERBOSE = true;
-        
-        //public float NoteIntervalSecs => GetNoteIntervalSecs();
-        
-        // IMPORTANT: As a ScriptableObject, we do not have access to life-cycle methods like Start/Update etc. and
-        // must instead manually instigate method calls through the AudioGridController associated with this
-        // AudioGridModel instance.
 
+        
+
+        private void Start()
+        {
+            if (!_audioGridModelData)
+            {
+                Debug.LogError("No AudioGridModelData instance attached to AudioGridModel - aborting.");
+                return;
+            }
+            
+            // Slice the samples if we're in sliced sample mode
+            if (SampleMode == SampleMode.SlicedSample) { CreateSlicedSamples(); }
+        }
+
+        private void CreateSlicedSamples()
+        {
+            _slicedSamples = new List<AudioClip>();
+
+            var sample = _audioGridModelData.SlicedSample;
+            
+            Debug.Log("Sample length in seconds is: " + sample.length);
+            
+            int numChannels = sample.channels;
+            int frequency = sample.frequency;
+            var totalSamples = sample.samples;
+            Debug.Log($"Sample has {numChannels} channels and frequency is: {frequency}");
+            Debug.Log("Total sample count is : " + totalSamples);
+            
+            var numPlaybackPoints = GetNumPlaybackPoints();
+            Debug.Log("We think we should use this many playback points: " + numPlaybackPoints);
+
+            var samplesPerSlice = totalSamples / numPlaybackPoints;
+            Debug.Log("Which would make it this many samples per slice: " + samplesPerSlice);
+
+            //int sampleDataSize = totalSamples * numChannels;
+            //float[] allSampleData = new float[sampleDataSize];
+            //sample.GetData(allSampleData, 0);
+            
+            //int sliceDataSize = (totalSamples * numChannels) / numPlaybackPoints;
+
+            int sliceFloatCount = samplesPerSlice * numChannels; //(totalSamples * numChannels) / numPlaybackPoints;
+            
+            Debug.Log("Which as floats (due to channels) is this many floats per slice: " + sliceFloatCount);
+
+            for (int i = 0; i < numPlaybackPoints; ++i)
+            {
+                string name = "slice_" + i;
+                
+                float[] sliceSampleData = new float[sliceFloatCount];
+                int offsetInSamples = samplesPerSlice * i; // IMPORTANT: The offset is in SAMPLES not in FLOATS!
+                int endInSamples = samplesPerSlice * (i + 1);
+                
+                Debug.Log($"Slice {i} starts at: {offsetInSamples} samples and ends at {endInSamples} samples.");
+                
+                sample.GetData(sliceSampleData, offsetInSamples);
+                
+                var slicedClip = AudioClip.Create(name, samplesPerSlice, numChannels, frequency, false);
+                slicedClip.SetData(sliceSampleData, 0);
+                
+                _slicedSamples.Add(slicedClip);
+            }
+
+            // DEBUG: Test that the slices sound sane
+            //StartCoroutine(nameof(TestSampleSlices));
+        }
 
         /// <summary>
-        /// Method to update how many playback points we have based on the number of bars we're displaying and our
-        /// time signature. Returns the calculated value so we can use this method as an assigner.
+        /// DEBUG method to just play each generated slice of a single sample to check if it sounds right.
         /// </summary>
-        /*
-        public int UpdateNumPlaybackPoints()
+        /// <returns></returns>
+        private IEnumerator TestSampleSlices()
         {
-            _numPlaybackPoints = _barCount * GetNumPlaybackPoints(_timeSignature);
-            return _numPlaybackPoints;
+            int numSlicedSamples = _slicedSamples.Count;
+            for (int i = 0; i < numSlicedSamples; ++i)
+            {
+                _audioSource.PlayOneShot(_slicedSamples[i]);
+                yield return new WaitForSeconds(1.5f);
+            }
         }
-        */
+        
+        /// <summary>
+        /// Event handler for when a checkbox is checked on unchecked.
+        /// </summary>
+        /// <param name="value"></param>
+        public void OnPlaybackPointValueChanged(bool value)
+        {
+            Debug.Log(value
+                ? "Checked some checkbox! Which one? Like a deer with no eyes - no idea!"
+                : "Unchecked some checkbox! Which one? Like a deer with no eyes and no legs - still no idea!");
+        }
+        
 
         /// <summary>
         /// Method to toggle the playmode between Playing and Stopped.
+        /// Note: This is NOT the on-click handler for the play/stop button - that's in the controller!
         /// </summary>
         public void TogglePlayMode()
         {
@@ -182,12 +176,16 @@ namespace AudioGrid
                 : PlaybackMode.Playing;
         }
 
+        /// <summary>
+        /// Method to determine the interval between beats played at each playback point in seconds.
+        /// </summary>
+        /// <returns>The interval between beats played at each playback point in seconds.</returns>
         public float GetBeatIntervalSecs()
         {
             float intervalSecs;
             
             // If we're working with individual samples..
-            if (_audioGridModelData.SampleMode == SampleMode.IndividualSamples)
+            if (SampleMode == SampleMode.IndividualSamples)
             {
                 // ..then work out how long it should take to play X many notes (i.e. playback points) at a given BPM
                 float oneBeatDurationsSecs = 60f / _audioGridModelData.BPM;
@@ -205,10 +203,9 @@ namespace AudioGrid
                 return intervalSecs;
             }
         }
-        
 
         /// <summary>
-        /// Method to toggle the playhead direction between forwards and backwards.
+        /// Method to toggle the playhead direction between playing forwards and backwards.
         /// </summary>
         public void ReversePlayheadDirection()
         {
@@ -218,7 +215,7 @@ namespace AudioGrid
         }
 
         /// <summary>
-        /// Method to step the playhead forward or backward based on our playhead direction, and wrap around as required.
+        /// Method to step the playhead forward or backward based on our playhead direction & wrap around as required.
         /// </summary>
         public void StepPlayhead()
         {
@@ -272,8 +269,14 @@ namespace AudioGrid
             }
         }
 
+        /// <summary>
+        /// Method to reset the playhead to the initial position.
+        /// </summary>
         public void ResetPlayheadPosition() { _playheadPosition = 1; }
 
+        /// <summary>
+        /// Method to play the samples at the current playhead position.
+        /// </summary>
         public void PlaySamples()
         {
             if (VERBOSE)

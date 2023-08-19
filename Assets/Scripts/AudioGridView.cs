@@ -58,7 +58,7 @@ namespace AudioGrid
             int rowCount = 1;
             if (_audioGridModel.SampleMode == SampleMode.IndividualSamples)
             {
-                rowCount += _audioGridModel.NumIndividualSamples;
+                rowCount += _audioGridModel.SampleCount;
             }
             
             
@@ -83,9 +83,13 @@ namespace AudioGrid
                     // Provide an onCheckedChanged handler
                     var toggle = cb.GetComponent<Toggle>();
                     if (!toggle) { throw new Exception("Could not find a Toggle component on checkbox prefab!"); }
+                    
+                    // Initially we want an empty grid so uncheck all the toggles
+                    toggle.isOn = false;
 
                     // I don't think I even need this, lol! As the playhead moves and gets periodically evaluated - then
                     // the model will either play a sample or it won't!
+                    
                     toggle.onValueChanged.AddListener(_audioGridModel.OnPlaybackPointValueChanged);
 
 

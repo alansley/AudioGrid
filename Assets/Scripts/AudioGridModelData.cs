@@ -7,7 +7,8 @@ using NaughtyAttributes;
 namespace AudioGrid
 {
     /// <summary>
-    /// Class to describe a suite of data such as samples and modes that can be used by an AudioGridModel.
+    /// ScriptableObject class to describe a suite of data such as samples and modes that should be used by an
+    /// AudioGridModel. Each AudioGridModel has precisely one instance of this AudioGridModelData class.
     /// </summary>
     [CreateAssetMenu(fileName = "AudioGridModelData", menuName = "Scriptable Objects/Audio Grid Model Data", order = 1)]
     public class AudioGridModelData : ScriptableObject
@@ -19,6 +20,10 @@ namespace AudioGrid
         [SerializeField] private SampleMode _sampleMode = SampleMode.SlicedSample;
         public SampleMode SampleMode => _sampleMode;
         
+        /// <summary>
+        /// How many beats-per-minute should we use if we are in individual sample mode.
+        /// Note: In SlicedSample mode we can derive this from the sample length and the number of playback points.
+        /// </summary>
         [ShowIf(nameof(_sampleMode), SampleMode.IndividualSamples)]
         [SerializeField] private int _bpm = 100;
         public int BPM => _bpm;
@@ -49,11 +54,11 @@ namespace AudioGrid
         public TimeSignature TimeSignature => _timeSignature;
         
         /// <summary>
-        /// Should a sample still be playing when we reach the next playback point, should we allow it to keep playing
-        /// or should we stop it?
+        /// If a sample is still be playing when we reach the next playback point, should we allow it to keep playing or
+        /// should we stop it?
         /// </summary>
         // TODO: Should this be for everything, or should it be per-channel?
-        [SerializeField] private EmptyPlaybackPointPolicy _emptyPlaybackPointPolicy = EmptyPlaybackPointPolicy.KeepPlaying;
+        [SerializeField] private EmptyPlaybackPointPolicy _emptyPlaybackPointPolicy = EmptyPlaybackPointPolicy.AllowSamplePlaybackToContinue;
         public EmptyPlaybackPointPolicy EmptyPlaybackPointPolicy => _emptyPlaybackPointPolicy;
         
         /// <summary>

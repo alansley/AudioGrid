@@ -14,27 +14,23 @@ namespace AudioGrid
     public class AudioGridController : MonoBehaviour
     {
         /// <summary>
-        /// Reference to the AudioGridModel that this controller manipulates.
+        /// Reference to the AudioGridModel that this controller manipulates. Within each AudioGridModel is an instance
+        /// of AudioGridModelData which holds details of the sample(s) to use and related properties.
         /// </summary>
         [SerializeField] private AudioGridModel _audioGridModel;
-
-        
         
         /// <summary>
-        /// State of
+        /// Flag to control whether we output verbose operational details or not at runtime.
         /// </summary>
-
-
         private bool VERBOSE = true;
 
-        // Start is called before the first frame update
+        /// <summary>
+        /// Unity Start hook.
+        /// </summary>
         void Start()
         {
             if (!_audioGridModel) { Debug.LogWarning("AudioGridModel is not attached - please attach one!"); }
         }
-
-        // Update is called once per frame
-        //void Update() { }
 
         /// <summary>
         /// OnClick handler for the AudioGridView's play/stop button - starts or stops playback accordingly.

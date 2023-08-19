@@ -12,11 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dc60787f5706b6309886890d6500e5d, type: 3}
   m_Name: Test_AudioGridModelData
   m_EditorClassIdentifier: 
-  _emptyPlaybackPointPolicy: 0
   _sampleMode: 0
-  BPM: 100
-  _barCount: 2
-  _useHalfNotes: 0
+  _bpm: 100
+  _barCount: 4
+  _useHalfNotes: 1
   _timeSignature: 0
-  _slicedSample: {fileID: 0}
-  _individualSamples: []
+  _emptyPlaybackPointPolicy: 0
+  _slicedSample: {fileID: 8300000, guid: 176cee2ba41cc5cf7810223b163a899c, type: 3}
+  _individualSamples:
+  - {fileID: 8300000, guid: 221bf2d9bcf4dd2fa8935e14ad8d4a8a, type: 3}
+  - {fileID: 8300000, guid: d4ac2e84d87795055af3a1834f256f6b, type: 3}
+  - {fileID: 8300000, guid: 5c65818e451b6637a8b4c6a914bc90e9, type: 3}
+  - {fileID: 8300000, guid: 3c448760877ed8bc1b287af9b498c470, type: 3}

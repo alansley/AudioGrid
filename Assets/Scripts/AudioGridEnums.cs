@@ -51,8 +51,8 @@ namespace AudioGrid
     /// </summary>
     public enum EmptyPlaybackPointPolicy
     {
-        KeepPlaying,
-        Stop
+        AllowSamplePlaybackToContinue,
+        StopSamplePlayback
     }
 
 }
