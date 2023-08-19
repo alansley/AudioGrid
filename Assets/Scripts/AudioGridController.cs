@@ -75,7 +75,7 @@ namespace AudioGrid
             // Loop indefinitely - we terminate this coroutine when the playmode gets toggles from Playing to Stopped
             while (true)
             {
-                _audioGridModel.PlaySamples();
+                _audioGridModel.QueryViewForSamplesToPlay();
                 yield return new WaitForSeconds(_audioGridModel.GetBeatIntervalSecs());
                 _audioGridModel.StepPlayhead();
             }
