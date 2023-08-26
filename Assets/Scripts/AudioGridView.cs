@@ -33,7 +33,7 @@ namespace AudioGrid
 
         [SerializeField] private Material _activeColumnMaterial;
 
-        [SerializeField] private Material _nonSelectedColumnMaterial;
+        [SerializeField] private Material _inactiveColumnMaterial;
 
 
 
@@ -164,35 +164,16 @@ namespace AudioGrid
                     checkboxGO.transform.localPosition = localPosition;
 
                     // Provide an onCheckedChanged handler
+                    
                     var toggle = checkboxGO.GetComponent<Toggle>();
-                    if (!toggle)
-                    {
-                        throw new Exception("Could not find a Toggle component on checkbox prefab!");
-                    }
-
-                    /*
-                    if (x == 0)
-                    {
-                        var images = toggle.GetComponentsInChildren<Image>();
-                        Debug.Log("!!!!!!!!!!!!!!" + images[0].transform.parent.gameObject.name);
-
-                        foreach (var image in images)
-                        {
-                            image.material = _activeColumnMaterial;
-                        }
-                    }
-                    */
+                    if (!toggle) { throw new Exception("Could not find a Toggle component on checkbox prefab!"); }
 
                     // Initially we want an empty grid so uncheck all the toggles
                     toggle.isOn = false;
 
-                    // I don't think I even need this, lol! As the playhead moves and gets periodically evaluated - then
-                    // the model will either play a sample or it won't!
-
-                    toggle.onValueChanged.AddListener(_audioGridModel.OnPlaybackPointValueChanged);
-
-
+                    // Assign the checkbox we created to the element in the 2D array
                     _checkboxes[x, y] = toggle;
+                    
                 }
             }
         }
@@ -203,8 +184,11 @@ namespace AudioGrid
         public void UpdateColoursForActiveColumn()
         {
             int columnCount = _audioGridModel.NumPlaybackPoints; // X
-            int rowCount = _audioGridModel.SampleCount + 1; // Y
+            int rowCount = _audioGridModel.SampleCount + 1;      // Y
 
+            if (_checkboxes == null) { Debug.LogWarning("`_checkboxes` is null!"); }
+                
+            
             // Create rows bottom-to-top..
             for (int y = 0; y < rowCount; ++y)
             {
@@ -212,8 +196,12 @@ namespace AudioGrid
                 for (int x = 0; x < columnCount; ++x)
                 {
                     var toggle = _checkboxes[x, y];
-                    var images = toggle.GetComponentsInChildren<Image>();
+                    if (toggle == null) { Debug.LogWarning("TOGGLE IS NULL WTF!"); }
+                    
+                    var images = toggle.GetComponentsInChildren<Image>(true);
 
+                    if (images == null) { Debug.LogWarning("NO IMAGES FOUND ON TOGGLE!"); }
+                    
                     if (x == _audioGridModel.PlayheadPosition)
                     {
                         Debug.Log("!!!!!!!!!!!!!!" + images[0].transform.parent.gameObject.name);
@@ -221,7 +209,9 @@ namespace AudioGrid
                         foreach (var image in images)
                         {
                             //image.material = _activeColumnMaterial;
-                            image.color = Color.green; //material = _activeColumnMaterial;
+                            //image.color = Color.green; //material = _activeColumnMaterial;
+
+                            image.material = _activeColumnMaterial;
                         }
                     }
                     else
@@ -229,7 +219,9 @@ namespace AudioGrid
                         foreach (var image in images)
                         {
                             //image.material = _nonSelectedColumnMaterial;
-                            image.color = Color.white;//material = _nonSelectedColumnMaterial;
+                            //image.color = Color.white;//material = _nonSelectedColumnMaterial;
+
+                            image.material = _inactiveColumnMaterial;
                         }
                     }
                 }
@@ -239,4 +231,4 @@ namespace AudioGrid
 
     } // End of class
 
-} // End of namespace
+} // End of namespace 

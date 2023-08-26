@@ -234,6 +234,8 @@ namespace AudioGrid
             }
         }
         
+        // TODO: We don't need this - we just read the checkboxes as we go!
+        /*
         /// <summary>
         /// Event handler for when a checkbox is checked on unchecked.
         /// </summary>
@@ -244,7 +246,7 @@ namespace AudioGrid
                 ? "Checked some checkbox! Which one? Like a deer with no eyes - no idea!"
                 : "Unchecked some checkbox! Which one? Like a deer with no eyes and no legs - still no idea!");
         }
-        
+        */
 
         /// <summary>
         /// Method to toggle the playmode between Playing and Stopped.
