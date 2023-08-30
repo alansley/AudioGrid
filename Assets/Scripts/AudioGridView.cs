@@ -29,12 +29,20 @@ namespace AudioGrid
         /// </summary>
         [SerializeField] private Canvas _uiCanvas;
 
+        /// <summary>
+        /// The holder which we parent all the toggles to in order to keep the hierarchy clean.
+        /// </summary>
         [SerializeField] private Transform _toggleHolder;
 
         /// <summary>
-        /// Material used for all inactive cells on the currently active column.
+        /// Material used for the active column in forward playback mode (checked toggles override this).
         /// </summary>
-        [SerializeField] private Material _activeColumnMaterial;
+        [SerializeField] private Material _activeColumnForwardMaterial;
+
+        /// <summary>
+        /// Material used for the active column in backward playback mode (checked toggles override this).
+        /// </summary>
+        [SerializeField] private Material _activeColumnBackwardMaterial;
 
         /// <summary>
         /// Material used for all active cells on the currently active column.
@@ -98,30 +106,25 @@ namespace AudioGrid
 
             List<int> activeChannels = new List<int>();
             int xIndex = _audioGridModel.PlayheadPosition;
-            for (int yIndex = 0; yIndex < _audioGridModel.SampleCount; ++yIndex)
+            for (int yIndex = 0; yIndex <= _audioGridModel.SampleCount; ++yIndex)
             {
-                //Debug.Log("Looking at column: " + xIndex + " - row: " + yIndex);
-                //if (_checkboxes == null) { Debug.LogWarning("_checkboxes is fuckn null!"); } else { Debug.LogWarning("_checkboxes is NOT null!"); }
-
+                // If a toggle is on..
                 if (_checkboxes[xIndex, yIndex].isOn)
                 {
-                    activeChannels.Add(yIndex);
+                    // ..and it's in the very top channel then reverse the playhead direction..
+                    if (yIndex == _audioGridModel.SampleCount)
+                    {
+                        _audioGridModel.ReversePlayheadDirection();
+                    }
+                    else // ..otherwise add this channel to the active channels list we need to play samples on.
+                    {
+                        activeChannels.Add(yIndex);
+                    }
                 }
             }
 
             // Send the data back to the model for it to play the samples on the active channels
             _audioGridModel.PlaySamplesOnChannels(activeChannels);
-        }
-
-        private void ResetAllCheckboxColours()
-        {
-            foreach (var cb in _checkboxes)
-            {
-                //cb.GetComponent<RectTransform>()
-
-                //var transition = cb.GetComponent<Selectable.Transition>();
-                //cb.GetComponent<Renderer>().material.color = Color.blue;
-            }
         }
 
         /// <summary>
@@ -139,12 +142,8 @@ namespace AudioGrid
             _audioGridModel.AskViewWhichCheckboxesAreChecked += InterrogateCheckboxes;
         }
 
-        // Update is called once per frame
-        //void Update() { }
-
         private void ConstructAudioGrid()
         {
-
             int columnCount = _audioGridModel.NumPlaybackPoints;
 
             // Work out how many rows we need - we add 1 for the direction control channel
@@ -166,15 +165,10 @@ namespace AudioGrid
                     // Create the checkbox, parenting it to the UI Canvas transform
                     var checkboxGO = Instantiate(_checkboxPrefab, _toggleHolder); //_uiCanvas.transform);
 
+                    // Name it & set the position
                     checkboxGO.name = $"Toggle_[{x + 1},{y}]";
-
-
-
-                    // Set the position
                     checkboxGO.transform.localPosition = localPosition;
 
-                    // Provide an onCheckedChanged handler
-                    
                     var toggle = checkboxGO.GetComponent<Toggle>();
                     if (!toggle) { throw new Exception("Could not find a Toggle component on checkbox prefab!"); }
 
@@ -239,7 +233,8 @@ namespace AudioGrid
                         // Set the background material separately for cells which will play audio and those that won't
                         foreach (var image in images)
                         {
-                            image.material = toggle.isOn ? _activeCellBeingPlayedMaterial : _activeColumnMaterial;
+                            var activeColumnMaterial = _audioGridModel.PlayheadDirection == PlayheadDirection.Forwards ? _activeColumnForwardMaterial : _activeColumnBackwardMaterial;
+                            image.material = toggle.isOn ? _activeCellBeingPlayedMaterial : activeColumnMaterial;
                         }
                     }
                     else // Else for all other cells which are NOT on the active column

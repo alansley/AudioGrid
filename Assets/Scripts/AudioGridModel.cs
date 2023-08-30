@@ -83,6 +83,7 @@ namespace AudioGrid
         public PlaybackMode PlaybackMode => _playbackMode;
 
         private PlayheadDirection _playheadDirection = PlayheadDirection.Forwards;
+        public PlayheadDirection PlayheadDirection => _playheadDirection;
 
         /// <summary>
         /// Flag to keep track of whether or not we've finished creating our sliced samples.

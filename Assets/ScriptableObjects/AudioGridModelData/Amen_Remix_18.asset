@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dc60787f5706b6309886890d6500e5d, type: 3}
+  m_Name: Amen_Remix_18
+  m_EditorClassIdentifier: 
+  _sampleMode: 0
+  _bpm: 100
+  _barCount: 1
+  _useHalfNotes: 1
+  _timeSignature: 0
+  _emptyPlaybackPointPolicy: 0
+  _slicedSample: {fileID: 8300000, guid: 5eb20ba263b5c4c7a8c6053227c16010, type: 3}
+  _individualSamples:
+  - {fileID: 8300000, guid: 221bf2d9bcf4dd2fa8935e14ad8d4a8a, type: 3}
+  - {fileID: 8300000, guid: d4ac2e84d87795055af3a1834f256f6b, type: 3}
+  - {fileID: 8300000, guid: 5c65818e451b6637a8b4c6a914bc90e9, type: 3}
+  - {fileID: 8300000, guid: 3c448760877ed8bc1b287af9b498c470, type: 3}

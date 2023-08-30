@@ -829,7 +829,9 @@ MonoBehaviour:
     type: 3}
   _uiCanvas: {fileID: 850795635}
   _toggleHolder: {fileID: 1636057822}
-  _activeColumnMaterial: {fileID: 2100000, guid: 0ee3c244f034ca67793abea6c8e96eba,
+  _activeColumnForwardMaterial: {fileID: 2100000, guid: 0ee3c244f034ca67793abea6c8e96eba,
+    type: 2}
+  _activeColumnBackwardMaterial: {fileID: 2100000, guid: b28ca549b1afcbc408305a1faa9aa9a3,
     type: 2}
   _activeCellBeingPlayedMaterial: {fileID: 2100000, guid: 741bd4a2c21c7b44686e5f026dcb27ac,
     type: 2}
@@ -1052,9 +1054,9 @@ MonoBehaviour:
   _starPrefab: {fileID: 1213612490818344460, guid: d7ba7243abd257541acfee0e40bbbbaa,
     type: 3}
   _numStars: 500
-  _distanceFromOriginSpawnRange: {x: 10, y: 50}
+  _distanceFromOriginSpawnRange: {x: 30, y: 70}
   _minMaxSpawnZ_LS: {x: 10, y: 200}
-  _zMovementSpeed: -5
+  _zMovementSpeed: -2.5
   _camZRotationSpeed: 3
 --- !u!4 &1631748289
 Transform:
@@ -1245,7 +1247,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c6becda8f98714dda998e6dc1f71519, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _audioGridModelData: {fileID: 11400000, guid: 9ffdc84a2b82fef41983fadbddb66269,
+  _audioGridModelData: {fileID: 11400000, guid: c2d59425e2d29144381d6acd73168fd5,
     type: 2}
   _audioSourcePrefab: {fileID: 5120172171774847220, guid: 946af32abf9b6944ea82f1352f5914ef,
     type: 3}
