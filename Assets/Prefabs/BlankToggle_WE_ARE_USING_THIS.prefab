@@ -161,6 +161,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6675025129549054993}
   - component: {fileID: 8398871304786759141}
+  - component: {fileID: 8978322786173483194}
   m_Layer: 5
   m_Name: BlankToggle_WE_ARE_USING_THIS
   m_TagString: Untagged
@@ -237,6 +238,18 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &8978322786173483194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6867794744593792035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fdcef0aab612364e86098e234ac4f95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7833388244189351559
 GameObject:
   m_ObjectHideFlags: 0

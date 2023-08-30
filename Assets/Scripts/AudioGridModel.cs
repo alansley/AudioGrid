@@ -21,9 +21,12 @@ namespace AudioGrid
         [SerializeField] private AudioGridModelData _audioGridModelData;
 
         // We clone this cunt to put it into the _channelAudioSources list below
-        [FormerlySerializedAs("_audioSource")] [SerializeField] private AudioSource _audioSourceBase;
+        [SerializeField] private AudioSource _audioSourcePrefab;
 
-        [SerializeField] private List<AudioSource> _channelAudioSources = new List<AudioSource>();
+        /// <summary>
+        /// List of audio sources - one per sample or sample-slice in sliced-sample mode.
+        /// </summary>
+        [SerializeField] private List<AudioSource> _channelAudioSources;
         
         public SampleMode SampleMode => _audioGridModelData.SampleMode;
         
@@ -34,6 +37,8 @@ namespace AudioGrid
         /// own channel.
         /// </summary>
         private List<AudioClip> _slicedSamples;
+
+        private List<AudioClip> _individualSamples; // TODO!
         
         /// <summary>
         /// How many individual samples are there? If the SampleMode is `IndividualSamples` we look at the count of
@@ -114,39 +119,13 @@ namespace AudioGrid
             }
             
             _numPlaybackPoints = GetNumPlaybackPoints();
-            
-            /*
-            // Create all our audio sources from the "base" version
-            int emergencyExitCount = 0;
-            for (int i = 0; i < _numPlaybackPoints; ++i)
-            {
-                ++emergencyExitCount;
-                
-                var audioSourceCloneGO = Instantiate(_audioSourceBase.gameObject);
-                var audioSourceClone = audioSourceCloneGO.GetComponent<AudioSource>();
-                if (!audioSourceClone)
-                {
-                    Debug.LogWarning("Couldn't find AudioSource in audioSourceCloneGO!");
-                    
-                }
-                else
-                {
-                    Debug.LogWarning("ADDING CLONED AUDIOSOURCE! : " + i);
-                    _channelAudioSources.Add(audioSourceClone);    
-                }
 
-                if (emergencyExitCount > 10)
-                {
-                    Debug.LogError("Nah, fuck this!");
-                    break;
-                }
-            }
-            */
             
             // Created slices samples if we should
             if (SampleMode == SampleMode.SlicedSample) { CreateSlicedSamples(); }
             
-            // Only when we've created the slices samples
+            // When we know how many samples we have we can create the audio sources
+            CreateAudioSources();
         }
 
         /// <summary>
@@ -213,10 +192,26 @@ namespace AudioGrid
                 var ac = AudioClip.Create("temp", sampleCount, numChannels, frequency, false);
                 ac.SetData(recombinedData.ToArray(), 0);
 
-                _audioSourceBase.PlayOneShot(ac);
+                var audioSource = Instantiate(_audioSourcePrefab, this.transform);
+                audioSource.PlayOneShot(ac);
 
 
                 //StartCoroutine(nameof(TestSampleSlices));
+            }
+        }
+
+        private void CreateAudioSources()
+        {
+            Debug.Log("About to create this many audio sources: " + SampleCount);
+
+            _channelAudioSources = new List<AudioSource>();
+            for (int i = 0; i < SampleCount; ++i)
+            {
+                var audioSource = Instantiate(_audioSourcePrefab, this.transform);
+
+                audioSource.clip = SampleMode == SampleMode.SlicedSample ? _slicedSamples[i] : _individualSamples[i];
+
+                _channelAudioSources.Add(audioSource);
             }
         }
 
@@ -226,10 +221,11 @@ namespace AudioGrid
         /// <returns></returns>
         private IEnumerator TestSampleSlices()
         {
+            var audioSource = Instantiate(_audioSourcePrefab, this.transform);
             int numSlicedSamples = _slicedSamples.Count;
             for (int i = 0; i < numSlicedSamples; ++i)
             {
-                _audioSourceBase.PlayOneShot(_slicedSamples[i]);
+                audioSource.PlayOneShot(_slicedSamples[i]);
                 yield return new WaitForSeconds(1.5f);
             }
         }
@@ -364,23 +360,8 @@ namespace AudioGrid
         /// </summary>
         public void QueryViewForSamplesToPlay()
         {
-            
-            
             if (VERBOSE) { Debug.Log($"[VERBOSE] Querying for samples to play at position: {_playheadPosition} - Direction: {_playheadDirection}"); }
-            
             AskViewWhichCheckboxesAreChecked?.Invoke();
-            
-            /*
-            // Note: The AudioGridView holds the 2D array of toggles so it needs to be queried at this point
-            if (_audioGridModelData.SampleMode == SampleMode.IndividualSamples)
-            {
-                PlayIndividualSamples?.Invoke();
-            }
-            else // If we're using a single sliced sample
-            {
-                PlaySlicedSamples?.Invoke();
-            }
-            */
         }
 
         /// <summary>
@@ -390,43 +371,32 @@ namespace AudioGrid
         /// <param name="channelsToPlay">An array of samples to play.</param>
         public void PlaySamplesOnChannels(List<int> activeChannels)
         {
-            string s = DateTime.Now + ": Asked to play sample(s) on channel(s): ";
             foreach (var channel in activeChannels)
             {
-                s += channel + " ";
-                
-                // THIS GETS FUCKING JITTERY!
-                _audioSourceBase.PlayOneShot(_slicedSamples[channel]);
-                
+                Debug.Log(DateTime.Now + " - Playing sample on channel: " + channel);
+                //_channelAudioSources[channel].PlayOneShot(_slicedSamples[channel]);
+                _channelAudioSources[channel].Play();
             }
-            if (activeChannels.Count > 0) { Debug.LogWarning(s); }
         }
 
         /*
-        /// <summary>
-        /// Method to play whatever individual samples we should based on the activated channel(s) and the current
-        /// playhead position.
-        /// </summary>
-        private void PlayIndividualSamples()
+        public void PlaySamples()
         {
-            if (VERBOSE) { Debug.Log("[VERBOSE] Playing individual samples at position: " + _playheadPosition); }
-        }
-
-        /// <summary>
-        /// Method to play whatever slices of the sample we should based on the activated channel(s) and the current
-        /// playhead position.
-        /// </summary>
-        private void PlaySlicedSamples()
-        {
-            if (VERBOSE) { Debug.Log("[VERBOSE] Playing sliced samples at position: " + _playheadPosition); }
-
-            
-            /
-            // Look through each row on this column
-            for (int y = 0; y < SampleCount; y++)
+            var audioSource = new AudioSource();
+            string s = DateTime.Now + ": Asked to play sample(s) on channel(s): ";
+            for (int i = 0; i < SampleCount; ++i)
             {
-                if
+                audioSource.PlayOneShot(_slicedSamples[i]
             }
+            foreach (var channel in activeChannels)
+            {
+                s += channel + " ";
+
+                // THIS GETS FUCKING JITTERY!
+                _audioSourceBase.PlayOneShot(_slicedSamples[channel]);
+
+            }
+            if (activeChannels.Count > 0) { Debug.LogWarning(s); }
         }
         */
     }

@@ -18,7 +18,7 @@ MonoBehaviour:
   _useHalfNotes: 1
   _timeSignature: 0
   _emptyPlaybackPointPolicy: 0
-  _slicedSample: {fileID: 8300000, guid: 87e4383378d92d461832e96b1eb87c91, type: 3}
+  _slicedSample: {fileID: 8300000, guid: 58082f52540fb51c68894f12cff23dae, type: 3}
   _individualSamples:
   - {fileID: 8300000, guid: 221bf2d9bcf4dd2fa8935e14ad8d4a8a, type: 3}
   - {fileID: 8300000, guid: d4ac2e84d87795055af3a1834f256f6b, type: 3}

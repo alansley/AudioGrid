@@ -31,9 +31,32 @@ namespace AudioGrid
 
         [SerializeField] private Transform _toggleHolder;
 
+        /// <summary>
+        /// Material used for all inactive cells on the currently active column.
+        /// </summary>
         [SerializeField] private Material _activeColumnMaterial;
 
+        /// <summary>
+        /// Material used for all active cells on the currently active column.
+        /// </summary>
+        [SerializeField] private Material _activeCellBeingPlayedMaterial;
+
+        /// <summary>
+        /// Material used for all active cells on the currently active column.
+        /// </summary>
+        [SerializeField] private Material _activeCellNotBeingPlayedMaterial;
+
+        /// <summary>
+        /// Material used for all inactive cells.
+        /// </summary>
         [SerializeField] private Material _inactiveColumnMaterial;
+
+        /// <summary>
+        /// Material used to draw inactive cells on the diagonal to provide user guidance.
+        /// </summary>
+        [SerializeField] private Material _diagonalGuidanceMaterial;
+
+        [SerializeField] private bool _startWithDiagonal = true;
 
 
 
@@ -71,7 +94,7 @@ namespace AudioGrid
         private void InterrogateCheckboxes()
         {
             //ResetAllCheckboxColours();
-            UpdateColoursForActiveColumn();
+            UpdateCellColours();
 
             List<int> activeChannels = new List<int>();
             int xIndex = _audioGridModel.PlayheadPosition;
@@ -129,19 +152,6 @@ namespace AudioGrid
 
             _checkboxes = new Toggle[columnCount, rowCount];
 
-            /*
-            if (_audioGridModel.SampleMode == SampleMode.IndividualSamples)
-            {
-                rowCount += _audioGridModel.SampleCount;
-            }
-            else
-            {
-                rowCount += _audioGridModel
-            }
-            */
-
-
-
             // Create rows bottom-to-top..
             for (int y = 0; y < rowCount; ++y)
             {
@@ -171,63 +181,80 @@ namespace AudioGrid
                     // Initially we want an empty grid so uncheck all the toggles
                     toggle.isOn = false;
 
-                    // Assign the checkbox we created to the element in the 2D array
+                    // Looking at the diagonals..
+                    if (x == y && y < rowCount - 1)
+                    {
+                        // ..set them to play if asked to.
+                        if (_startWithDiagonal)
+                        {
+                            toggle.isOn = true;
+                            var images = toggle.GetComponentsInChildren<Image>(true);
+                            images[0].material = _activeCellNotBeingPlayedMaterial;
+                        }
+                        else // Otherwise set the diagonal guidance material
+                        {
+                            var images = toggle.GetComponentsInChildren<Image>(true);
+                            images[0].material = _diagonalGuidanceMaterial;
+                        }
+                    }
+
+
+
+                    //image.material = (x != y && y < rowCount - 1) ? _inactiveColumnMaterial : _diagonalGuidanceMaterial;
+
+
+                    // Assign the checkbox we created back to the element in the 2D array
                     _checkboxes[x, y] = toggle;
-                    
                 }
             }
         }
 
-
-
-
-        public void UpdateColoursForActiveColumn()
+        /// <summary>
+        /// Method to set a different colour on the cells in the active column, as well as on each active cell in the
+        /// active column.
+        ///
+        /// Note: This method gets called as we move the playhead, but it ALSO gets called `onValueChanged` for each
+        /// toggle so that the right colour is displayed immediately rather than waiting for the playhead to move!
+        /// </summary>
+        public void UpdateCellColours()
         {
             int columnCount = _audioGridModel.NumPlaybackPoints; // X
             int rowCount = _audioGridModel.SampleCount + 1;      // Y
-
-            if (_checkboxes == null) { Debug.LogWarning("`_checkboxes` is null!"); }
-                
             
-            // Create rows bottom-to-top..
+            // Hit rows bottom-to-top..
             for (int y = 0; y < rowCount; ++y)
             {
-                // ..where each row is created left to right.
+                // ..and each column left-to-right.
                 for (int x = 0; x < columnCount; ++x)
                 {
+                    // Grab the toggle and the images on it (both the background and the 'checkmark')
                     var toggle = _checkboxes[x, y];
-                    if (toggle == null) { Debug.LogWarning("TOGGLE IS NULL WTF!"); }
-                    
+                    if (toggle == null) { continue; }
+
                     var images = toggle.GetComponentsInChildren<Image>(true);
 
-                    if (images == null) { Debug.LogWarning("NO IMAGES FOUND ON TOGGLE!"); }
-                    
+                    // If this column is the current playhead position
                     if (x == _audioGridModel.PlayheadPosition)
                     {
-                        Debug.Log("!!!!!!!!!!!!!!" + images[0].transform.parent.gameObject.name);
-
+                        // Set the background material separately for cells which will play audio and those that won't
                         foreach (var image in images)
                         {
-                            //image.material = _activeColumnMaterial;
-                            //image.color = Color.green; //material = _activeColumnMaterial;
-
-                            image.material = _activeColumnMaterial;
+                            image.material = toggle.isOn ? _activeCellBeingPlayedMaterial : _activeColumnMaterial;
                         }
                     }
-                    else
+                    else // Else for all other cells which are NOT on the active column
                     {
+
                         foreach (var image in images)
                         {
-                            //image.material = _nonSelectedColumnMaterial;
-                            //image.color = Color.white;//material = _nonSelectedColumnMaterial;
+                            image.material = (x != y && y < rowCount - 1) ? _inactiveColumnMaterial : _diagonalGuidanceMaterial;
 
-                            image.material = _inactiveColumnMaterial;
+                            if (toggle.isOn) { image.material = _activeCellNotBeingPlayedMaterial; }
                         }
                     }
                 }
             }
         }
-
 
     } // End of class
 
