@@ -64,9 +64,11 @@ namespace AudioGrid
         /// </summary>
         [SerializeField] private Material _diagonalGuidanceMaterial;
 
+        /// <summary>
+        /// Whether or not we should tick the bottom-left to top-right diagonal on startup, which would play any sliced
+        /// sample "as normal".
+        /// </summary>
         [SerializeField] private bool _startWithDiagonal = true;
-
-
 
         /// <summary>
         /// The 2D array of checkboxes used for each playback point.
@@ -90,8 +92,6 @@ namespace AudioGrid
             {
                 StartCoroutine(nameof(WaitForSampleSlicingThenConstructAudioGrid));
             }
-
-
         }
 
         /// <summary>
@@ -133,10 +133,7 @@ namespace AudioGrid
         /// </summary>
         IEnumerator WaitForSampleSlicingThenConstructAudioGrid()
         {
-            while (!_audioGridModel.SlicedSamplesCreated)
-            {
-                yield return new WaitForSeconds(0.1f);
-            }
+            while (!_audioGridModel.SlicedSamplesCreated) { yield return new WaitForSeconds(0.1f); }
 
             ConstructAudioGrid();
             _audioGridModel.AskViewWhichCheckboxesAreChecked += InterrogateCheckboxes;
@@ -191,11 +188,6 @@ namespace AudioGrid
                             images[0].material = _diagonalGuidanceMaterial;
                         }
                     }
-
-
-
-                    //image.material = (x != y && y < rowCount - 1) ? _inactiveColumnMaterial : _diagonalGuidanceMaterial;
-
 
                     // Assign the checkbox we created back to the element in the 2D array
                     _checkboxes[x, y] = toggle;
